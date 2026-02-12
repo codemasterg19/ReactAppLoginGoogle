@@ -9,6 +9,7 @@ export default function Auth () {
     const [isSigningIn, setIsSigningIn] = useState(false);
     const isExpoGo = Constants.appOwnership === "expo";
     const signedUser = userInfo?.data?.user ?? userInfo?.user ?? null;
+    const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
     
     //Verificar si hay datos almacenados de un usuario en AsyncStorage
     const checkStoredUserinfo = async () => {
@@ -24,18 +25,29 @@ export default function Auth () {
 
 
     useEffect(() => {
+        if (!webClientId) {
+            console.warn("Falta EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID en variables de entorno");
+            return;
+        }
+
         GoogleSignin.configure({
             scopes: ["https://www.googleapis.com/auth/drive.readonly"],
-            webClientId: "983739238232-j2lsmt7fuarclsuvpnk0b5aut5o0ucjt.apps.googleusercontent.com",
+            webClientId,
         });
         checkStoredUserinfo();
-    }, []);
+    }, [webClientId]);
 
 
  const handleGoogleSignIn = async () => {
             if (isSigningIn) {
                 return;
             }
+
+            if (!webClientId) {
+                Alert.alert("Google Sign-In", "Falta configurar EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID");
+                return;
+            }
+
             setIsSigningIn(true);
             try {
                 await GoogleSignin.hasPlayServices();

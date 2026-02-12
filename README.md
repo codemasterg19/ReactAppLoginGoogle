@@ -47,6 +47,19 @@ keytool -list -v -alias androiddebugkey -keystore android/app/debug.keystore -st
 
 4. Crea un **OAuth Client ID Web** y usa ese `client_id` como `webClientId` en `components/Auth.tsx`.
 
+## Variables de entorno
+
+No guardes el `client_id` directo en el código.
+
+1. Crea un archivo `.env` en la raíz (usa `.env.example` como base).
+2. Agrega:
+
+```bash
+EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=tu-client-id-web.apps.googleusercontent.com
+```
+
+3. Reinicia Metro / app después de cambiar variables de entorno.
+
 ## Ejecutar la app
 
 Compilación limpia Android:
@@ -71,8 +84,21 @@ npx expo start --dev-client
 
 - Error `DEVELOPER_ERROR`:
   - Revisa Package + SHA-1 en credencial Android de Google Cloud.
-  - Revisa `webClientId` en `components/Auth.tsx`.
+  - Revisa `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` en `.env`.
 
 - Error `IN_PROGRESS`:
   - Ocurre por pulsar varias veces seguidas el botón de login.
   - El componente ya incluye bloqueo mientras inicia sesión.
+
+## Si GitHub bloquea el push por secret scanning
+
+1. Asegúrate de no tener secretos en archivos versionados.
+2. Si el secreto quedó en el último commit, reescribe el commit:
+
+```bash
+git add .
+git commit --amend --no-edit
+git push -f origin main
+```
+
+3. Si el secreto está en commits más antiguos, hay que limpiar historial (puedo ayudarte con eso).
