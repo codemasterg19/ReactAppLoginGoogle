@@ -35,6 +35,7 @@ yarn-error.*
 .env
 .env.*
 !.env.example
+web_client.json
 
 # typescript
 *.tsbuildinfo
